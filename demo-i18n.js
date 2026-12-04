@@ -538,6 +538,7 @@ var P={
 "اطلب تاني":"Reorder",
 "الماكينات":"Machines",
 "المشتريات":"Purchasing",
+"الموردين":"Suppliers",
 "حد الشراء":"Reorder limit",
 "حفظ السعر":"Save price",
 "رقم الأمر":"PO number",
