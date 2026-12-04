@@ -279,6 +279,16 @@
       if(body.sellable!=null)it2.sellable=!!body.sellable;
       return {ok:true,item:adminMenu().items.filter(function(x){return x.pizza_id===pzid;})[0]};
     }
+    if(r.indexOf('/ingredients/')===0&&method==='PUT'){
+      var iid=+r.split('/')[2], ad=(S.menu.addons||[]).filter(function(x){return x.id===iid;})[0];
+      if(!ad)throw new Error('add-on not found');
+      var c2=body.extra_price_cents;
+      if(!(c2>=0&&c2<=1000000&&Math.round(c2)===c2))throw new Error('price must be a whole number of piastres between 0 and 1000000');
+      ad.extra_price_cents=c2;
+      if(body.name_ar!=null)ad.name_ar=String(body.name_ar).trim();
+      if(body.name_en!=null)ad.name_en=String(body.name_en).trim();
+      return {ok:true,addon:ad};
+    }
     if(r==='/products/status'){
       var rows=statusRows(), counts={};
       rows.forEach(function(x){counts[x.status]=(counts[x.status]||0)+1;});
