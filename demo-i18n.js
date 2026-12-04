@@ -4,6 +4,10 @@
 (function(){
 var KEY='crusto_lang';
 var P={
+"مثال: بيتزا فراخ باربكيو":"e.g. BBQ chicken pizza",
+"مثال: مورد الأجبان":"e.g. Cheese supplier",
+"مثال: استلمت 6 كراتين بدل 3":"e.g. received 6 cartons instead of 3",
+"مثال":"e.g.",
 "الموردين وأسعار الشراء":"Suppliers and purchase prices",
 "تسويات المخزون":"Stock settlements",
 "تحويل رصيد":"balance transfer",
