@@ -677,7 +677,9 @@ function viewMenu(){
       '<td>'+availChips(it)+soldOutWhy(it)+'</td>'+
       '<td style="white-space:nowrap"><button class="btn sm" data-act="managepizza" data-id="'+it.pizza_id+'">إدارة</button> <button class="btn sm acc" data-act="saveprice" data-id="'+it.pizza_id+'">حفظ السعر</button></td></tr>';
   }).join('');
-  var addons=m.addons.map(function(a){return '<div class="li"><span class="grow">'+esc(a.name_ar)+'</span><b>+'+money(a.extra_price_cents)+'</b></div>';}).join('');
+  var addons=m.addons.map(function(a){return '<div class="li"><span class="grow">'+esc(a.name_ar)+' <span class="muted">'+esc(a.name_en||'')+'</span></span>'+
+    '<input class="i" type="number" min="0" step="0.5" style="max-width:120px" data-addon="'+a.id+'" value="'+egp(a.extra_price_cents)+'" aria-label="سعر الإضافة">'+
+    '<button class="btn sm acc" data-act="saveaddon" data-id="'+a.id+'">حفظ</button></div>';}).join('');
   var newCard='<div class="card"><h3><span class="grow">إضافة بيتزا جديدة</span><span class="muted">بتظهر في المنيو على طول الماكينات، وتقدر تخفيها أو تأرشفها بعدين</span></h3>'+
     '<div class="row">'+
     '<div><label class="f">الاسم بالعربي</label><input class="i" id="pzName" placeholder="مثال: بيتزا فراخ باربكيو"></div>'+
@@ -716,7 +718,7 @@ function viewMenu(){
     '<div class="card"><h3><span class="grow">المنيو والأسعار</span><span class="muted">البيتزا بتتحسب Sold out أوتوماتيك لو أي مكوّن في الوصفة ناقص في الماكينة</span></h3>'+
     '<div class="mobhint">اسحب على الجدول يمين وشمال ←</div><div class="tw"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div><div class="formmsg" id="menuMsg"></div></div>'+
     archCard+statusCard+mtxCard+
-    '<div class="grid2"><div class="card"><h3>إضافات (سعر إضافي)</h3><div class="list">'+addons+'</div></div>'+
+    '<div class="grid2"><div class="card"><h3><span class="grow">إضافات (سعر إضافي)</span><span class="muted">عدّل السعر واحفظ — بيظهر في التطبيق على طول</span></h3><div class="list">'+addons+'</div></div>'+
     '<div class="card"><h3>إزاي بيشتغل التشغيل والأرشفة</h3><div class="muted" style="line-height:1.9">1. الإيقاف على كل الماكينات بيخفي البيتزا من التطبيق في كل الفروع.<br>2. الإيقاف لماكينة واحدة بيخفيها في الفرع ده بس.<br>3. الأرشفة على كل الماكينات بتشيل البيتزا من المنيو نهائي، وترجعها بالاسترجاع.<br>4. مش بنأرشف بيتزا ليها طلب مدفوع لسه مستلمش في الماكينة.<br>5. لو أي مكوّن ناقص في ماكينة، البيتزا تتقفل هناك لوحدها.</div></div></div>';
 }
 function openProductDrawer(id){
@@ -953,6 +955,12 @@ document.addEventListener('click',async function(e){
     var prices={};$$('input[data-pizza="'+el.dataset.id+'"]').forEach(function(i){prices[i.dataset.size]=Math.round((+i.value)*100);});
     try{await api('/api/admin/menu/'+el.dataset.id,{method:'PUT',body:{prices:prices}});toast('اتحفظ السعر');load('menu',true);}
     catch(err){var mm=$('#menuMsg');mm.style.color='#a92f2f';mm.textContent=err.message;}
+  }
+  else if(act==='saveaddon'){
+    var ain=$('input[data-addon="'+el.dataset.id+'"]');
+    if(!ain){toast('مش لاقي السعر');return;}
+    try{await api('/api/admin/ingredients/'+el.dataset.id,{method:'PUT',body:{extra_price_cents:Math.round((+ain.value)*100)}});toast('اتحفظ سعر الإضافة');load('menu',true);}
+    catch(err){var am=$('#menuMsg');if(am){am.style.color='#a92f2f';am.textContent=err.message;}else toast(err.message);}
   }
   else if(act==='addpoline')addPoLine();
   else if(act==='poopen')openPO(+el.dataset.id);
